@@ -1,0 +1,66 @@
+{
+  "benchmark": "ghost-messages",
+  "version": 1,
+  "mode": "core",
+  "research_toy_warning": "RESEARCH TOY: Ghost Messages is an unaudited prototype, not secure messaging. Do not protect real secrets with it.",
+  "modulus_bits": 1024,
+  "requested_modulus_bits": 1024,
+  "modulus_generation_seconds": null,
+  "repeats": 5,
+  "message_bytes": 64,
+  "rows": [
+    {
+      "iterations": 0,
+      "lock_seconds": 0.2668775019997156,
+      "unlock_seconds": 0.002175368999814964,
+      "solve_seconds": 3.915999968739925e-06,
+      "envelope_bytes": 1229,
+      "modulus_bits": 1024
+    },
+    {
+      "iterations": 1000,
+      "lock_seconds": 0.2583979470000486,
+      "unlock_seconds": 0.007539687000189588,
+      "solve_seconds": 0.005349094999928639,
+      "envelope_bytes": 1231,
+      "modulus_bits": 1024
+    },
+    {
+      "iterations": 10000,
+      "lock_seconds": 0.25041456500002823,
+      "unlock_seconds": 0.09638094000001729,
+      "solve_seconds": 0.05784854700004871,
+      "envelope_bytes": 1233,
+      "modulus_bits": 1024
+    },
+    {
+      "iterations": 50000,
+      "lock_seconds": 0.31675831999973525,
+      "unlock_seconds": 0.588364516999718,
+      "solve_seconds": 0.5861437889998342,
+      "envelope_bytes": 1232,
+      "modulus_bits": 1024
+    },
+    {
+      "iterations": 100000,
+      "lock_seconds": 0.3003997589999017,
+      "unlock_seconds": 0.9873413379996236,
+      "solve_seconds": 0.8935280730001978,
+      "envelope_bytes": 1233,
+      "modulus_bits": 1024
+    }
+  ],
+  "methodology": [
+    "Each row seals and opens one envelope per repeat through the core API; reported times are medians over the repeats.",
+    "lock_seconds is total seal_message wall time. Unless modulus_generation_seconds is non-null, it includes per-envelope prime/modulus generation, puzzle construction via the factorisation trapdoor, key agreement and payload encryption; the core API does not expose those phases separately.",
+    "unlock_seconds is total open_envelope wall time (expiry check, sequential squaring, key agreement, authentication/decryption).",
+    "solve_seconds isolates the repeated-squaring work by timing solve_time_lock on the modulus/base/iterations read back from the sealed envelope.",
+    "envelope_bytes is the UTF-8 length of the envelope JSON.",
+    "Timings are single-machine wall-clock measurements (time.perf_counter); hardware speed varies, so iteration counts do not translate to a fixed delay on other machines."
+  ],
+  "caveats": [
+    "RESEARCH TOY: Ghost Messages is an unaudited prototype, not secure messaging. Do not protect real secrets with it.",
+    "Parameters are demonstrative; a 1024-bit modulus is far below modern RSA guidance and is used only to keep the toy fast.",
+    "Sequential-work delay assumes the opener cannot parallelise repeated squaring and has no faster hardware; it is a work requirement, not a trusted clock or trusted deletion."
+  ]
+}
