@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ghost Messages: a research-toy demo of time-locked, read-once, expiring messages. Not secure messaging.">
+  <title>Ghost Messages — research toy demo</title>
+  <link rel="stylesheet" href="ghost.css">
+</head>
+<body>
+  <div id="loading-state" class="loading-state" role="status" aria-label="Loading the Ghost Messages demo">
+    <div class="loading-card">
+      <svg class="ghost-mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false">
+        <path d="M10 42V24a14 14 0 0 1 28 0v18l-4.7-4-4.6 4-4.7-4-4.7 4-4.6-4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="18" cy="23" r="2.2" fill="currentColor"/>
+        <circle cx="30" cy="23" r="2.2" fill="currentColor"/>
+      </svg>
+      <p class="loading-text">Raising the ghost…</p>
+      <div class="loading-bar" aria-hidden="true"><span></span></div>
+      <noscript>
+        <p class="noscript-note">This demo needs JavaScript to seal and open a ghost.
+        The protocol itself is described in SPEC.md in the repository.</p>
+      </noscript>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#compose-heading">Skip to the demo</a>
+
+  <div class="banner" role="note" aria-label="Research toy warning">
+    <strong>Research toy — not secure messaging.</strong>
+    <span>This browser demo is a labelled simulation. It is unaudited, uses
+    demonstrative parameters, and must not protect real secrets. Do not type
+    anything private into it.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <svg class="ghost-mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+        <path d="M10 42V24a14 14 0 0 1 28 0v18l-4.7-4-4.6 4-4.7-4-4.7 4-4.6-4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="18" cy="23" r="2.2" fill="currentColor"/>
+        <circle cx="30" cy="23" r="2.2" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>Ghost Messages</h1>
+        <p class="tagline">Seal a message behind sequential work. Open it once. Watch it burn.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" id="main-content">
+    <section class="panel compose-panel" aria-labelledby="compose-heading">
+      <h2 id="compose-heading">1 · Write &amp; seal</h2>
+      <p class="panel-intro">
+        Your words are sealed into a demo envelope. Opening it will require
+        repeated squaring, one step after another — work that cannot be
+        parallelised away. In the real protocol the puzzle is an RSW
+        time-lock bound to a one-time X25519 recipient key; here the browser
+        runs a simplified, honestly labelled simulation of that flow.
+      </p>
+
+      <form id="seal-form" novalidate>
+        <label class="field-label" for="message-input">Message</label>
+        <textarea id="message-input" name="message" rows="4" maxlength="280"
+          placeholder="meet at dawn — bring the good map"
+          aria-describedby="message-hint message-error"></textarea>
+        <p id="message-hint" class="hint">Up to 280 characters. Demo only — nothing leaves this page, and nothing here is production secure.</p>
+        <p id="message-error" class="field-error" role="alert" hidden></p>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="delay-select">Sequential work to open</label>
+            <select id="delay-select" name="delay">
+              <option value="6000">6,000 squarings — quick haunt</option>
+              <option value="24000" selected>24,000 squarings — standard haunt</option>
+              <option value="72000">72,000 squarings — long haunt</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ttl-select">Envelope expires after</label>
+            <select id="ttl-select" name="ttl">
+              <option value="20">20 seconds</option>
+              <option value="45" selected>45 seconds</option>
+              <option value="120">2 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" id="seal-button" class="button button-primary">Seal the ghost</button>
+          <button type="button" id="reset-button" class="button button-quiet">Reset demo</button>
+        </div>
+      </form>
+
+      <div class="honesty-box">
+        <h3>What this demo is — and is not</h3>
+        <ul>
+          <li><strong>Simulation:</strong> the browser performs real repeated
+            squaring, but with a demonstrative prime modulus that has a known
+            shortcut, and a simplified keystream. It is not identical
+            to the Python protocol and is not production secure.</li>
+          <li><strong>Time-locking is not trusted deletion.</strong> A recipient
+            can copy plaintext, a private key, or an envelope before deletion;
+            no cryptography can stop that.</li>
+          <li><strong>Expiry relies on honest deletion</strong> and API checks,
+            not on physics. The ciphertext does not rot on its own.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel envelope-panel" aria-labelledby="envelope-heading">
+      <h2 id="envelope-heading">2 · The envelope</h2>
+
+      <div id="empty-state" class="empty-state">
+        <svg class="ghost-mark ghost-mark-faint" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" focusable="false">
+          <path d="M10 42V24a14 14 0 0 1 28 0v18l-4.7-4-4.6 4-4.7-4-4.7 4-4.6-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 4"/>
+          <circle cx="18" cy="23" r="2" fill="currentColor"/>
+          <circle cx="30" cy="23" r="2" fill="currentColor"/>
+        </svg>
+        <p><strong>No ghost sealed yet.</strong></p>
+        <p class="hint">Write a message and seal it. The envelope will appear
+        here, claimable exactly once, until it expires.</p>
+      </div>
+
+      <div id="envelope-card" class="envelope-card" hidden>
+        <dl class="envelope-meta">
+          <div><dt>Message id</dt><dd id="meta-message-id" class="mono">—</dd></div>
+          <div><dt>Recipient prekey</dt><dd id="meta-prekey-id" class="mono">—</dd></div>
+          <div><dt>Puzzle</dt><dd id="meta-puzzle" class="mono">—</dd></div>
+          <div><dt>Ciphertext</dt><dd id="meta-ciphertext" class="mono ciphertext-preview">—</dd></div>
+          <div><dt>State</dt><dd id="meta-state">sealed</dd></div>
+          <div><dt>Expires in</dt><dd id="expiry-countdown" class="mono">—</dd></div>
+        </dl>
+
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <div class="progress-labels">
+            <span id="progress-label">Solving: sequential squarings</span>
+            <span id="progress-count" class="mono">0 / 0</span>
+          </div>
+          <div id="solve-progress" class="progress-track" role="progressbar"
+               aria-label="Sequential work progress"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <p class="hint">Each squaring needs the previous result, so this
+          cannot be parallelised. Progress is paced in chunks so you can watch it.</p>
+        </div>
+
+        <div id="revealed-wrap" class="revealed-wrap" hidden>
+          <p class="revealed-label">Opened once — the ghost speaks:</p>
+          <p id="revealed-message" class="revealed-message" tabindex="-1"></p>
+          <div class="burn-track" aria-hidden="true"><div id="burn-fill" class="burn-fill"></div></div>
+          <p class="hint" id="burn-hint">It burns in a few seconds. In a real
+          deployment a recipient could still copy or photograph this — the
+          protocol cannot prevent that, and neither can this page.</p>
+        </div>
+
+        <div class="button-row">
+          <button type="button" id="open-button" class="button button-primary">Claim &amp; open once</button>
+          <button type="button" id="second-open-button" class="button button-quiet" hidden>Try to open again</button>
+        </div>
+      </div>
+
+      <div id="error-state" class="error-state" role="alert" hidden>
+        <p><strong id="error-title">That ghost is gone.</strong></p>
+        <p id="error-detail" class="hint"></p>
+        <button type="button" id="error-reset-button" class="button button-quiet">Seal a new ghost</button>
+      </div>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <section class="explainer" aria-labelledby="explainer-heading">
+    <h2 id="explainer-heading">How the real protocol works</h2>
+    <ol class="steps">
+      <li>
+        <h3>One-time recipient key</h3>
+        <p>The recipient issues an X25519 prekey for a single envelope. The
+        sender agrees a secret with a fresh ephemeral key; the private prekey
+        is consumed and deleted on use.</p>
+      </li>
+      <li>
+        <h3>RSW time-lock</h3>
+        <p>The message key is also wrapped with the solution of a
+        repeated-squaring puzzle. The creator builds it fast with the
+        factorisation trapdoor; the opener must do every squaring in order.</p>
+      </li>
+      <li>
+        <h3>Read-once mailbox</h3>
+        <p>The relay can claim an envelope only once and sweeps expired ones.
+        After an honest claim or expiry, the relay holds neither the envelope
+        nor — as always — the recipient private key.</p>
+      </li>
+      <li>
+        <h3>Honest limits</h3>
+        <p>A relay that secretly retains an envelope and later obtains the
+        recipient private key can decrypt it. Expiry relies on honest
+        deletion. The full account is in SPEC.md, Sections 11–13.</p>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="site-footer">
+    <p>Ghost Messages · research toy — not secure messaging · unaudited,
+    demonstrative parameters · time-locking is not trusted deletion.</p>
+  </footer>
+
+  <script src="ghost.js"></script>
+</body>
+</html>
